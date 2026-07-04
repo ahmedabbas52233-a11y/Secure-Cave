@@ -1,45 +1,38 @@
-import { Shield, Activity, Hash, Settings, Flame, LogOut, Sun, Moon, X } from "lucide-react";
+import { Shield, Activity, Hash, Settings, Lock, LogOut, Sun, Moon, X } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 
 const VIEWS = [
-  { id: "vault",    label: "Vault",     icon: Shield   },
-  { id: "health",   label: "Health",    icon: Activity },
-  { id: "totp",     label: "2FA Codes", icon: Hash     },
-  { id: "settings", label: "Settings",  icon: Settings },
+  { id:"vault",    icon:Shield,   label:"Vault"    },
+  { id:"health",   icon:Activity, label:"Health"   },
+  { id:"totp",     icon:Hash,     label:"2FA Codes"},
+  { id:"settings", icon:Settings, label:"Settings" },
 ];
 
 export default function Sidebar({ activeView, setActiveView, vaultCount, onLock, userEmail, isOpen, onClose }) {
-  const { theme, toggle, C } = useTheme();
-
+  const { theme, toggle } = useTheme();
   return (
     <>
-      {/* Mobile backdrop */}
-      {isOpen && <div className="sidebar-backdrop" onClick={onClose} />}
-
-      <div className={`sidebar${isOpen ? " open" : ""}`}>
-        {/* Header row: logo + mobile close */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "6px 10px", marginBottom: 24 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 30, height: 30, borderRadius: 8, background: "radial-gradient(circle,#1e1208,#130f0c)", border: "1px solid rgba(249,115,22,0.25)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              <Flame size={14} color="#f97316" />
+      {isOpen && <div className="sidebar-backdrop" onClick={onClose}/>}
+      <div className={`sidebar${isOpen?" open":""}`}>
+        <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between",padding:"6px 12px",marginBottom:24 }}>
+          <div style={{ display:"flex",alignItems:"center",gap:10 }}>
+            <div style={{ width:32,height:32,borderRadius:9,background:"var(--violet-dim)",border:"1px solid var(--violet)",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"var(--glow-violet)" }}>
+              <Lock size={14} color="var(--violet)"/>
             </div>
-            <span style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, color: C.textBone, fontSize: 13, letterSpacing: "0.06em" }}>SECURE CAVE</span>
+            <div>
+              <div style={{ fontFamily:"var(--ff-head)",fontWeight:700,color:"var(--t1)",fontSize:11,letterSpacing:"0.1em" }}>SECURE</div>
+              <div style={{ fontFamily:"var(--ff-head)",fontWeight:700,color:"var(--cyber)",fontSize:11,letterSpacing:"0.1em",marginTop:-2,textShadow:"0 0 12px var(--cyber-glow)" }}>CAVE</div>
+            </div>
           </div>
-          {/* Mobile close button */}
-          <button onClick={onClose} className="icon-btn hamburger-btn" style={{ marginLeft: 4 }}>
-            <X size={14} />
-          </button>
+          <button onClick={onClose} className="icon-btn hamburger-btn"><X size={14}/></button>
         </div>
 
-        {/* Nav */}
-        <nav style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
-          {VIEWS.map(({ id, label, icon: Icon }) => (
-            <button key={id} onClick={() => { setActiveView(id); onClose(); }}
-              className={`nav-item${activeView === id ? " active" : ""}`}>
-              <Icon size={14} />
-              {label}
-              {id === "vault" && (
-                <span style={{ marginLeft: "auto", background: activeView === id ? "rgba(249,115,22,0.12)" : C.bgElevated, borderRadius: 10, padding: "1px 8px", fontSize: 10, color: activeView === id ? C.ember : C.textDark, border: `1px solid ${activeView === id ? "rgba(249,115,22,0.2)" : C.borderDim}` }}>
+        <nav style={{ flex:1,display:"flex",flexDirection:"column",gap:2 }}>
+          {VIEWS.map(({ id, icon:Icon, label }) => (
+            <button key={id} onClick={()=>{ setActiveView(id); onClose?.(); }} className={`nav-item${activeView===id?" active":""}`}>
+              <Icon size={14}/> {label}
+              {id==="vault" && (
+                <span style={{ marginLeft:"auto",background:activeView==="vault"?"var(--cyber-dim)":"var(--bg-input)",color:activeView==="vault"?"var(--cyber)":"var(--t3)",border:`1px solid ${activeView==="vault"?"var(--border-active)":"var(--border-dim)"}`,borderRadius:8,padding:"1px 8px",fontSize:10,fontFamily:"var(--ff-mono)" }}>
                   {vaultCount}
                 </span>
               )}
@@ -47,26 +40,14 @@ export default function Sidebar({ activeView, setActiveView, vaultCount, onLock,
           ))}
         </nav>
 
-        {/* Footer */}
-        <div style={{ borderTop: `1px solid ${C.borderDim}`, paddingTop: 12, marginTop: 8 }}>
-          {/* Theme toggle */}
-          <button onClick={toggle} className="nav-item" style={{ marginBottom: 4 }}>
-            {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
-            {theme === "dark" ? "Light Mode" : "Dark Mode"}
+        <div style={{ borderTop:"1px solid var(--border-dim)",paddingTop:12,marginTop:8,display:"flex",flexDirection:"column",gap:2 }}>
+          <button onClick={toggle} className="nav-item">
+            {theme==="dark"?<Sun size={14}/>:<Moon size={14}/>}
+            {theme==="dark"?"Light Mode":"Dark Mode"}
           </button>
-
-          {/* User email */}
-          {userEmail && (
-            <div style={{ padding: "4px 14px", marginBottom: 4 }}>
-              <p style={{ fontSize: 10, color: C.textDark, fontFamily: "'JetBrains Mono', monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {userEmail}
-              </p>
-            </div>
-          )}
-
-          {/* Lock */}
-          <button onClick={onLock} className="nav-item" style={{ color: "#ef4444", width: "100%" }}>
-            <LogOut size={14} /> Lock & Sign Out
+          {userEmail && <div style={{ padding:"4px 14px",overflow:"hidden" }}><div style={{ fontSize:10,color:"var(--t3)",fontFamily:"var(--ff-mono)",textOverflow:"ellipsis",overflow:"hidden",whiteSpace:"nowrap" }}>{userEmail}</div></div>}
+          <button onClick={onLock} className="nav-item" style={{ color:"var(--danger)",width:"100%" }}>
+            <LogOut size={14}/> Lock & Sign Out
           </button>
         </div>
       </div>

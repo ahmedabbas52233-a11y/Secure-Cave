@@ -1,21 +1,21 @@
 export default function EmptyState({ onAdd }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "64px 20px", gap: 16 }}>
-      <svg width="120" height="90" viewBox="0 0 120 90" fill="none">
-        <ellipse cx="60" cy="80" rx="50" ry="8" fill="#1a1208" />
-        <path d="M20 70 Q20 10 60 10 Q100 10 100 70 L90 70 Q90 25 60 25 Q30 25 30 70Z" fill="#1e1610" stroke="#2e2218" strokeWidth="1.5"/>
-        <path d="M38 70 L38 35 Q38 28 60 28 Q82 28 82 35 L82 70" fill="#130f0c" stroke="#2e2218" strokeWidth="1"/>
-        <rect x="50" y="48" width="20" height="28" rx="4" fill="#1e1610" stroke="#3d2d1f" strokeWidth="1.5"/>
-        <circle cx="60" cy="58" r="4" fill="#3d2d1f"/>
-        <line x1="60" y1="58" x2="60" y2="65" stroke="#2a1f17" strokeWidth="1.5"/>
-        <circle cx="60" cy="20" r="6" fill="none" stroke="#f97316" strokeWidth="1.5" opacity="0.5"/>
-        <path d="M55 17 Q60 12 65 17" stroke="#f97316" strokeWidth="1.5" fill="none" opacity="0.5"/>
-        <circle cx="60" cy="20" r="2" fill="#f97316" opacity="0.7"/>
+    <div style={{ display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"64px 20px",gap:20 }}>
+      <svg width="110" height="90" viewBox="0 0 110 90" fill="none">
+        <ellipse cx="55" cy="80" rx="45" ry="7" fill="var(--cyber-dim)" opacity=".5"/>
+        <rect x="18" y="20" width="74" height="52" rx="6" fill="var(--bg-card)" stroke="var(--border)" strokeWidth="1.5"/>
+        <rect x="28" y="32" width="54" height="6" rx="3" fill="var(--border-dim)"/>
+        <rect x="28" y="44" width="38" height="6" rx="3" fill="var(--border-dim)"/>
+        <rect x="28" y="56" width="46" height="6" rx="3" fill="var(--border-dim)"/>
+        <circle cx="88" cy="22" r="14" fill="var(--bg-card)" stroke="var(--cyber)" strokeWidth="1.5"/>
+        <line x1="88" y1="16" x2="88" y2="22" stroke="var(--cyber)" strokeWidth="2" strokeLinecap="round"/>
+        <line x1="88" y1="22" x2="93" y2="27" stroke="var(--cyber)" strokeWidth="2" strokeLinecap="round"/>
       </svg>
-      <p style={{ fontFamily: "'Cinzel', serif", color: "#7a6050", fontSize: 14, textAlign: "center", lineHeight: 1.7 }}>
-        The cave is empty.<br />Carve your first secret.
-      </p>
-      <button onClick={onAdd} className="btn-ember">+ Add First Entry</button>
+      <div style={{ textAlign:"center" }}>
+        <p style={{ fontFamily:"var(--ff-head)",color:"var(--t2)",fontSize:13,marginBottom:6,letterSpacing:"0.08em" }}>VAULT IS EMPTY</p>
+        <p style={{ color:"var(--t3)",fontSize:12,fontFamily:"var(--ff-body)" }}>Add your first secret to get started.</p>
+      </div>
+      <button onClick={onAdd} className="btn-primary">+ Add First Entry</button>
     </div>
   );
 }

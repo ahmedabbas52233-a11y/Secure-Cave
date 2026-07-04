@@ -1,43 +1,19 @@
 import { createContext, useContext, useState, useEffect } from "react";
-
-export const DARK = {
-  bgVoid:    "#060504", bgCave:    "#0a0807", bgStone:   "#0d0b09",
-  bgRaised:  "#130f0c", bgElevated:"#1e1610",
-  border:    "#2a1f17", borderDim: "#1e1610",
-  ember:     "#f97316", emberDim:  "rgba(249,115,22,0.15)",
-  textBone:  "#f5ede4", textStone: "#c8b8a8", textAsh:   "#a89880",
-  textDust:  "#7a6050", textDark:  "#4a3f35",
-};
-
-export const LIGHT = {
-  bgVoid:    "#f5f0eb", bgCave:    "#ede6de", bgStone:   "#e4dbd0",
-  bgRaised:  "#d9cec1", bgElevated:"#ccc0b0",
-  border:    "#b8a898", borderDim: "#ccc0b0",
-  ember:     "#c2440a", emberDim:  "rgba(194,68,10,0.1)",
-  textBone:  "#1a1208", textStone: "#2e2010", textAsh:   "#4a3420",
-  textDust:  "#6a5040", textDark:  "#8a7060",
-};
-
 const ThemeContext = createContext(null);
-
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(
-    () => localStorage.getItem("sc_theme") || "dark"
-  );
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("sc_theme", theme);
-  }, [theme]);
-
+  const [theme, setTheme] = useState(() => localStorage.getItem("sc_theme") || "dark");
+  useEffect(() => { document.documentElement.setAttribute("data-theme", theme); localStorage.setItem("sc_theme", theme); }, [theme]);
   const toggle = () => setTheme(t => t === "dark" ? "light" : "dark");
-  const C = theme === "dark" ? DARK : LIGHT;
-
-  return (
-    <ThemeContext.Provider value={{ theme, toggle, C }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  // All C values are CSS var() references — they resolve at paint time,
+  // so toggling the data-theme attribute is all that's needed. No re-render required.
+  const C = {
+    bgVoid:"var(--bg-void)", bgDepth:"var(--bg-depth)", bgPanel:"var(--bg-panel)",
+    bgCard:"var(--bg-card)", bgInput:"var(--bg-input)", border:"var(--border)",
+    borderDim:"var(--border-dim)", cyber:"var(--cyber)", cyberDim:"var(--cyber-dim)",
+    violet:"var(--violet)", violetDim:"var(--violet-dim)", neo:"var(--neo)",
+    neoDim:"var(--neo-dim)", ember:"var(--ember)", danger:"var(--danger)",
+    t1:"var(--t1)", t2:"var(--t2)", t3:"var(--t3)", t4:"var(--t4)",
+  };
+  return <ThemeContext.Provider value={{ theme, toggle, C }}>{children}</ThemeContext.Provider>;
 }
-
 export const useTheme = () => useContext(ThemeContext);

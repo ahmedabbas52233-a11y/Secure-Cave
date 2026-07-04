@@ -1,55 +1,27 @@
-/**
- * RFC 6238 TOTP implementation using Web Crypto HMAC-SHA1.
- * Works entirely in the browser.
- */
-
-function base32ToBytes(secret) {
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  const clean = secret.replace(/\s+/g, "").toUpperCase();
-  let bits = "";
-  for (const ch of clean) {
-    const i = alphabet.indexOf(ch);
-    if (i >= 0) bits += i.toString(2).padStart(5, "0");
-  }
-  const bytes = new Uint8Array(Math.floor(bits.length / 8));
-  for (let i = 0; i < bytes.length; i++) {
-    bytes[i] = parseInt(bits.slice(i * 8, i * 8 + 8), 2);
-  }
-  return bytes;
+async function hmacSHA1(key, data) {
+  const k = await crypto.subtle.importKey("raw", key, { name:"HMAC", hash:"SHA-1" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, data));
 }
-
-/**
- * Generates a 6-digit TOTP code from a Base32 secret.
- * @param {string} secret - Base32 TOTP secret
- * @param {number} period - time step in seconds (default 30)
- * @returns {Promise<string>} 6-digit code
- */
-export async function getTOTP(secret, period = 30) {
-  const keyBytes = base32ToBytes(secret);
-  const counter  = Math.floor(Date.now() / 1000 / period);
-
-  // Pack counter as big-endian 8-byte integer
-  const counterBytes = new Uint8Array(8);
-  let c = counter;
-  for (let i = 7; i >= 0; i--) { counterBytes[i] = c & 0xff; c = Math.floor(c / 256); }
-
-  const key = await crypto.subtle.importKey(
-    "raw", keyBytes, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]
-  );
-  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, counterBytes));
-
-  const offset = sig[sig.length - 1] & 0x0f;
-  const code = (
-    ((sig[offset]     & 0x7f) << 24) |
-    ((sig[offset + 1] & 0xff) << 16) |
-    ((sig[offset + 2] & 0xff) <<  8) |
-    ( sig[offset + 3] & 0xff)
-  ) % 1_000_000;
-
-  return code.toString().padStart(6, "0");
+function base32Decode(s) {
+  const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  s = s.replace(/=+$/, "").toUpperCase();
+  let bits = 0, val = 0;
+  const out = [];
+  for (const c of s) {
+    const idx = CHARS.indexOf(c);
+    if (idx === -1) continue;
+    val = (val << 5) | idx; bits += 5;
+    if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; }
+  }
+  return new Uint8Array(out);
 }
-
-/** Seconds remaining in the current TOTP window */
-export function timeLeft(period = 30) {
-  return period - (Math.floor(Date.now() / 1000) % period);
+export async function generateTOTP(secret, period = 30, digits = 6) {
+  const key   = base32Decode(secret);
+  const time  = Math.floor(Date.now() / 1000 / period);
+  const msg   = new Uint8Array(8);
+  new DataView(msg.buffer).setBigUint64(0, BigInt(time));
+  const hash  = await hmacSHA1(key, msg);
+  const off   = hash[19] & 0xf;
+  const code  = ((hash[off]&0x7f)<<24|(hash[off+1]&0xff)<<16|(hash[off+2]&0xff)<<8|(hash[off+3]&0xff)) % 10**digits;
+  return String(code).padStart(digits, "0");
 }

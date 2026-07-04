@@ -1,27 +1,20 @@
-/**
- * Analyses password strength.
- * Returns { score (1–5), label, color }
- */
+const LEVELS = [
+  null,
+  { score:1, label:"Very Weak",   color:"var(--danger)" },
+  { score:2, label:"Weak",        color:"var(--ember)"  },
+  { score:3, label:"Fair",        color:"var(--gold)"   },
+  { score:4, label:"Strong",      color:"var(--neo)"    },
+  { score:5, label:"Very Strong", color:"var(--cyber)"  },
+];
 export function analyzeStrength(pw) {
-  if (!pw) return { score: 0, label: "Empty", color: "#3d3028" };
-
-  let score = 0;
-  if (pw.length >= 8)  score++;
-  if (pw.length >= 12) score++;
-  if (pw.length >= 16) score++;
-  if (/[a-z]/.test(pw))         score++;
-  if (/[A-Z]/.test(pw))         score++;
-  if (/[0-9]/.test(pw))         score++;
-  if (/[^a-zA-Z0-9]/.test(pw))  score++;
-
-  const levels = [
-    null,
-    { score: 1, label: "Stick 🥢",      color: "#ef4444" },
-    { score: 2, label: "Pebble 🪨",     color: "#f97316" },
-    { score: 3, label: "Boulder 🗿",    color: "#eab308" },
-    { score: 4, label: "Stone Wall 🧱", color: "#22c55e" },
-    { score: 5, label: "Mammoth 🦣",    color: "#10b981" },
-  ];
-
-  return levels[score <= 2 ? 1 : score <= 3 ? 2 : score <= 4 ? 3 : score <= 5 ? 4 : 5];
+  if (!pw) return { score:0, label:"", color:"var(--border)" };
+  let s = 0;
+  if (pw.length >= 8)  s++;
+  if (pw.length >= 12) s++;
+  if (pw.length >= 16) s++;
+  if (/[a-z]/.test(pw))          s++;
+  if (/[A-Z]/.test(pw))          s++;
+  if (/[0-9]/.test(pw))          s++;
+  if (/[^a-zA-Z0-9]/.test(pw))  s++;
+  return LEVELS[s<=2?1:s<=3?2:s<=4?3:s<=5?4:5];
 }

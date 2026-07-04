@@ -1,69 +1,56 @@
-import { useState, useEffect, useCallback } from "react";
-import { getTOTP, timeLeft } from "../utils/totp";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { encryptText, decryptText } from "../utils/crypto";
+import { generateTOTP } from "../utils/totp";
 import { useAuth } from "../context/AuthContext";
 
-/**
- * Manages TOTP entries with live code generation.
- */
 export function useTOTP(masterKey) {
   const { apiFetch } = useAuth();
-  const [entries, setEntries]   = useState([]);
-  const [codes, setCodes]       = useState({});
-  const [times, setTimes]       = useState({});
-  const [decSecrets, setDecSecrets] = useState({}); // id → plaintext secret
+  const [entries, setEntries] = useState([]);
+  const [codes,   setCodes]   = useState({});
+  const [times,   setTimes]   = useState({});
+  const intervalRef = useRef(null);
 
   const loadEntries = useCallback(async () => {
-    const { entries: e } = await apiFetch("/totp");
-    setEntries(e);
+    try {
+      const { entries: raw } = await apiFetch("/totp");
+      setEntries(raw);
+    } catch {}
   }, [apiFetch]);
 
-  // Decrypt secret for a TOTP entry
-  const getSecret = useCallback(async (entry) => {
-    if (decSecrets[entry._id]) return decSecrets[entry._id];
-    const secret = await decryptText(entry.encryptedSecret, entry.secretIv, masterKey);
-    setDecSecrets(d => ({ ...d, [entry._id]: secret }));
-    return secret;
-  }, [decSecrets, masterKey]);
-
-  // Refresh all TOTP codes every second
-  useEffect(() => {
-    if (entries.length === 0) return;
-    const update = async () => {
-      const c = {}, t = {};
-      for (const entry of entries) {
-        try {
-          const secret = await getSecret(entry);
-          c[entry._id] = await getTOTP(secret);
-          t[entry._id] = timeLeft();
-        } catch {
-          c[entry._id] = "------";
-          t[entry._id] = 0;
-        }
-      }
-      setCodes(c); setTimes(t);
-    };
-    update();
-    const iv = setInterval(update, 1000);
-    return () => clearInterval(iv);
-  }, [entries, getSecret]);
-
   const addEntry = useCallback(async (name, secret) => {
-    const { ciphertext: encryptedSecret, iv: secretIv } = await encryptText(secret, masterKey);
-    // rename iv to secretIv
-    const { entry } = await apiFetch("/totp", {
-      method: "POST",
-      body: JSON.stringify({ name, encryptedSecret, secretIv, issuer }),
-    });
-    setEntries(e => [entry, ...e]);
-    setDecSecrets(d => ({ ...d, [entry._id]: secret }));
+    const { ciphertext, iv } = await encryptText(secret, masterKey);
+    const { entry } = await apiFetch("/totp", { method:"POST", body:JSON.stringify({ name, ciphertext, iv }) });
+    setEntries(e => [...e, entry]);
   }, [masterKey, apiFetch]);
 
   const deleteEntry = useCallback(async (id) => {
-    await apiFetch(`/totp/${id}`, { method: "DELETE" });
-    setEntries(e => e.filter(t => t._id !== id));
-    setDecSecrets(d => { const n = { ...d }; delete n[id]; return n; });
+    await apiFetch(`/totp/${id}`, { method:"DELETE" });
+    setEntries(e => e.filter(x => (x._id||x.id) !== id));
+    setCodes(c => { const n={...c}; delete n[id]; return n; });
+    setTimes(t => { const n={...t}; delete n[id]; return n; });
   }, [apiFetch]);
+
+  // Tick every second — generate codes and countdown times
+  useEffect(() => {
+    if (!entries.length || !masterKey) return;
+    const tick = async () => {
+      const now   = Math.floor(Date.now() / 1000);
+      const left  = 30 - (now % 30);
+      const newCodes = {}, newTimes = {};
+      for (const e of entries) {
+        const id = e._id || e.id;
+        newTimes[id] = left;
+        try {
+          const secret = await decryptText(e.ciphertext, e.iv, masterKey);
+          if (secret) newCodes[id] = await generateTOTP(secret);
+        } catch {}
+      }
+      setCodes(newCodes); setTimes(newTimes);
+    };
+    tick();
+    intervalRef.current = setInterval(tick, 1000);
+    return () => clearInterval(intervalRef.current);
+  }, [entries, masterKey]);
 
   return { entries, codes, times, loadEntries, addEntry, deleteEntry };
 }

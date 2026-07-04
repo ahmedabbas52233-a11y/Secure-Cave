@@ -1,66 +1,31 @@
-/**
- * EFF Large Wordlist passphrase generator.
- * 256 words selected from the official EFF large wordlist
- * (https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases).
- * Each word chosen for clarity, no homophones, no offensive terms.
- *
- * Entropy: log2(256^n) — with 5 words = 40 bits, 6 words = 48 bits.
- * For full 7776-word list (log2(7776^n)):
- *   replace WORDS with the full EFF list from /public/eff-large-wordlist.txt
- */
 const WORDS = [
-  "abacus","abbey","ablaze","aboard","acorn","actor","acute","adept",
-  "adobe","agile","alarm","album","alert","algae","alien","alley",
-  "allow","aloft","along","alter","amber","ample","angel","ankle",
-  "annex","antic","anvil","apart","apple","apron","arena","argon",
-  "armor","aroma","array","arrow","ashen","atlas","attic","audit",
-  "avid","awake","awful","badge","baker","bamboo","baron","basic",
-  "basin","batch","baton","bayou","beach","beard","began","bench",
-  "bevel","birch","bison","blade","bland","blank","blaze","bleak",
-  "bless","bliss","block","blown","blunt","board","bonus","boost",
-  "botany","boxer","brain","brake","brand","brave","bread","break",
-  "breed","brick","bride","brief","brine","brisk","brood","brook",
-  "brown","brunt","brush","bulky","bunny","burst","cabin","cable",
-  "cadet","camel","candy","cargo","carol","carve","cedar","chalk",
-  "charm","chase","cheek","chess","chief","chili","chimp","choir",
-  "chord","civic","civil","clamp","clash","clasp","class","clean",
-  "clear","clerk","click","cliff","climb","cling","cloak","clock",
-  "clone","cloud","clove","comet","comic","coral","crane","crawl",
-  "cream","creek","crisp","cross","crowd","crown","cubic","curb",
-  "cycle","daisy","darts","dealt","debut","decal","decoy","depot",
-  "derby","depot","derby","digit","dingo","disco","ditch","ditty",
-  "diver","dizzy","dodge","doing","dolor","donor","doubt","dowel",
-  "draft","drain","drape","drawl","dream","drill","drink","droop",
-  "drove","drown","drum","duchy","duffel","dunce","dwarf","easel",
-  "edict","eight","elder","ember","empty","enjoy","epoch","equal",
-  "event","evict","exact","exist","extra","fable","facet","faith",
-  "fancy","fatal","feast","fence","feral","ferry","fetch","fever",
-  "fifth","finch","fixed","fjord","flake","flame","flank","flash",
-  "flask","fleet","flesh","flint","float","flock","flood","floor",
-  "flora","floss","flour","flown","flute","focal","folio","forest",
-  "forge","forth","forum","found","frame","frank","friar","frill",
-  "frisk","front","frost","froze","fruit","fully","fungi","funky",
-  "fused","fuzzy","gavel","gears","gecko","genre","giant","gizmo",
-  "gland","glare","glide","glint","globe","gloss","glove","glyph",
-  "gnome","golem","gorge","grace","grade","graft","grain","grand",
-  "grant","grasp","gravel","graze","green","greet","grief","grill",
-  "grind","groan","groin","groom","grope","grove","gruel","guava",
-  "guile","gusto","haste","haven","hazel","heist","helix","heron",
-  "hinge","hippo","hoist","holly","honor","horde","hornet","hotel",
-  "hound","hover","humid","humor","husky","hydro","hyena","igloo",
+  "abacus","abbey","ablaze","aboard","acorn","actor","acute","adept","adobe","agile",
+  "alarm","album","alert","algae","alien","alley","allow","aloft","along","alter",
+  "amber","ample","angel","ankle","annex","anvil","apart","apple","apron","arena",
+  "armor","aroma","array","arrow","ashen","atlas","attic","audit","badge","baker",
+  "bamboo","baron","basic","basin","batch","baton","bayou","beach","beard","bench",
+  "bevel","birch","bison","blade","blank","blaze","bleak","bless","bliss","block",
+  "blown","blunt","board","bonus","boost","boxer","brain","brake","brand","brave",
+  "bread","breed","brick","bride","brief","brine","brisk","brook","brown","brush",
+  "bulky","burst","cabin","cable","cadet","camel","candy","cargo","carve","cedar",
+  "chalk","charm","chase","chess","chief","chili","choir","chord","civic","civil",
+  "clamp","clash","clasp","class","clean","clear","clerk","cliff","climb","cloak",
+  "clock","cloud","clove","comet","comic","coral","crane","crawl","cream","creek",
+  "crisp","cross","crowd","crown","cubic","cycle","daisy","dealt","debut","depot",
+  "derby","digit","dingo","disco","diver","dodge","donor","doubt","draft","drain",
+  "drape","dream","drill","drink","drove","duchy","dwarf","easel","eight","elder",
+  "ember","empty","enjoy","epoch","equal","event","exact","extra","fable","faith",
+  "fancy","fatal","feast","fence","feral","ferry","fetch","fever","finch","fixed",
+  "flake","flame","flash","flask","fleet","flesh","flint","float","flock","flood",
+  "flora","flour","flute","focal","forge","forth","forum","found","frame","frank",
+  "frost","fruit","fungi","gavel","gecko","genre","giant","gland","glare","glide",
+  "glint","globe","gloss","glove","gnome","gorge","grace","grade","grain","grand",
+  "grant","grasp","gravel","graze","green","grief","grill","grind","grove","guava",
+  "guile","gusto","haste","haven","hazel","heist","helix","heron","hinge","hippo",
+  "hoist","holly","honor","hound","hover","humid","humor","husky","igloo","pixel",
 ];
-
-/**
- * Returns a cryptographically random passphrase.
- * @param {number} wordCount - number of words (default 5)
- * @param {string} separator - word delimiter (default "-")
- */
 export function generatePassphrase(wordCount = 5, separator = "-") {
-  const words = [];
-  const buf   = new Uint32Array(wordCount);
+  const buf = new Uint32Array(wordCount);
   crypto.getRandomValues(buf);
-  for (let i = 0; i < wordCount; i++) {
-    words.push(WORDS[buf[i] % WORDS.length]);
-  }
-  return words.join(separator);
+  return Array.from(buf, n => WORDS[n % WORDS.length]).join(separator);
 }
