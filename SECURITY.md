@@ -17,7 +17,7 @@ If you discover a security issue in Secure Cave, please report it privately so i
 
 ### How to Report
 
-Email: **ahmad.abbas@securecave.dev** *(replace with your real email)*
+Email: **ahmedabbas52233@gmail.com**
 
 Include in your report:
 - A clear description of the vulnerability
