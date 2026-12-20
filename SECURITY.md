@@ -40,13 +40,16 @@ We will credit you in the CHANGELOG and release notes unless you prefer to remai
 
 ## Known Security Design Decisions
 
-### Master Key Not Verified at Unlock
+### Wrong Master Password Detection
 
-When a user enters their master password on the lock screen, it is accepted as long as a JWT is valid. There is no server-side verification that the master password is correct, by design — verifying it would require the server to know something about it, breaking zero-knowledge guarantees.
+The server never checks the master password. Checking it there would mean the server knows something about the password, which breaks the zero-knowledge design. The check happens in the browser instead (`frontend/src/utils/crypto.js`):
 
-**Consequence:** If a user enters the wrong master password, decryption will silently fail and return empty/garbage passwords. There is no error message indicating the master key was wrong.
+1. After a successful unlock, the browser encrypts a fixed string (`SC_VAULT_VERIFIED_V2`) with the derived AES-GCM key and saves the ciphertext and IV in `localStorage` under `sc_verifier_<email>`.
+2. On the next unlock, it derives a key from the password typed and tries to decrypt that value. AES-GCM authenticates what it decrypts, so a wrong key fails, and the lock screen shows a "Wrong password" error instead of opening an empty vault.
 
-**Mitigation considered:** Storing an HMAC verifier derived from the master key. This would confirm key correctness without revealing the key. Not yet implemented.
+The verifier never leaves the browser. Someone who copies it can test password guesses offline, just as they could with any encrypted vault entry, which is why key derivation uses PBKDF2 with 120,000 iterations.
+
+**Limitation:** the verifier is stored per browser. The first unlock on a new browser, or after clearing site data, has nothing to check against, so a wrong password is accepted and saved as the new verifier, and the vault then shows empty entries. Storing the verifier on the server would close this gap without breaking zero knowledge, since it is only ciphertext. Not yet implemented.
 
 ### TOTP Secrets Stored Encrypted on Server
 
