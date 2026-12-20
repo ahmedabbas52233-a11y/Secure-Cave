@@ -71,7 +71,7 @@ function InnerApp() {
     // FIX: pass user.email so PBKDF2 salt is user-specific
     const key = await deriveKey(pw, user.email);
     const check = await checkVerifier(key, user.email);
-    if (check === "wrong") throw new Error("Wrong password — vault could not be unlocked");
+    if (check === "wrong") throw new Error("Wrong password. The vault could not be unlocked.");
     await storeVerifier(key, user.email);
     setMasterKey(key);
     setUnlocked(true);
