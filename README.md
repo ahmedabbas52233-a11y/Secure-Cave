@@ -32,7 +32,7 @@ A self-hosted, zero-knowledge password manager. Passwords and 2FA secrets are en
 
 ## Running it locally
 
-You need Node.js 18 or later and a MongoDB instance (local or Atlas).
+You need Node.js 20.19 or later and a MongoDB instance (local or Atlas).
 
 ```bash
 # Back end, on port 5000

@@ -5,6 +5,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [Unreleased]
+
+### Security
+
+- Updated dependencies to clear all open Dependabot alerts. `npm audit` now reports 0 vulnerabilities in `backend/` and `frontend/`.
+- Backend: mongoose 8 to 9 (fixes the MongoDB driver advisories), express 4.22.3 (newer `qs`), and nodemon's `minimatch` pinned to 11.x.
+- Frontend: Vite 5 to 8, Vitest 2 to 5 and `@vitejs/plugin-react` 4 to 6. These are development tools only and are not part of the built app.
+- Removed the unused `package.json` and `package-lock.json` from the repository root.
+
+### Changed
+
+- The `User` and `VaultEntry` pre-save hooks no longer use a `next()` callback, which Mongoose 9 removed. Behaviour is unchanged.
+- Node.js 20.19 or later is now required. CI tests the backend on Node 20 and 22 instead of 18 and 20.
+
+---
+
 ## [2.0.0] — 2024-12-01
 
 ### 🔴 Critical Bug Fixes
