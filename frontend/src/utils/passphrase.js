@@ -1,3 +1,4 @@
+import { randomIndex } from "./random";
 const WORDS = [
   "abacus","abbey","ablaze","aboard","acorn","actor","acute","adept","adobe","agile",
   "alarm","album","alert","algae","alien","alley","allow","aloft","along","alter",
@@ -25,7 +26,5 @@ const WORDS = [
   "hoist","holly","honor","hound","hover","humid","humor","husky","igloo","pixel",
 ];
 export function generatePassphrase(wordCount = 5, separator = "-") {
-  const buf = new Uint32Array(wordCount);
-  crypto.getRandomValues(buf);
-  return Array.from(buf, n => WORDS[n % WORDS.length]).join(separator);
+  return Array.from({ length: wordCount }, () => WORDS[randomIndex(WORDS.length)]).join(separator);
 }
