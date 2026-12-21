@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { analyzeStrength } from "../strength";
 import { generatePassword } from "../generator";
 import { generatePassphrase } from "../passphrase";
+import { randomIndex } from "../random";
 
 const SYMBOLS = /[^a-zA-Z0-9]/;
 
@@ -60,5 +61,36 @@ describe("generatePassphrase", () => {
 
   it("defaults to five words joined by hyphens", () => {
     expect(generatePassphrase().split("-")).toHaveLength(5);
+  });
+});
+
+describe("randomIndex", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("always returns an integer in [0, n), including for n = 1", () => {
+    expect(randomIndex(1)).toBe(0);
+    for (const n of [2, 10, 88, 240, 1000]) {
+      for (let i = 0; i < 200; i++) {
+        const v = randomIndex(n);
+        expect(Number.isInteger(v)).toBe(true);
+        expect(v).toBeGreaterThanOrEqual(0);
+        expect(v).toBeLessThan(n);
+      }
+    }
+  });
+
+  it("rejects bad sizes", () => {
+    for (const n of [0, -1, 1.5, NaN]) expect(() => randomIndex(n)).toThrow(RangeError);
+  });
+
+  it("throws away random values in the biased tail instead of folding them", () => {
+    // 2^32 % 88 = 48, so 4294967248 and above would favour the first 48 characters.
+    const draws = [4294967295, 4294967248, 4294967247];
+    const spy = vi.spyOn(crypto, "getRandomValues").mockImplementation((buf) => {
+      buf[0] = draws.shift();
+      return buf;
+    });
+    expect(randomIndex(88)).toBe(4294967247 % 88);
+    expect(spy).toHaveBeenCalledTimes(3);
   });
 });
